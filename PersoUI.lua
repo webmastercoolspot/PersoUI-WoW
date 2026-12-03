@@ -1,5 +1,5 @@
 -- Copyright (c) 2025, Coolspot
--- PersoUI Retail â rÃ©organisÃ© Ã  la sauce PersoUIForever
+-- PersoUI Retail — réorganisé à la sauce PersoUIForever
 -- Build : retail-11
 
 local Version = "retail-11"
@@ -16,24 +16,24 @@ local DEFAULTS = {
     hideZoneAbilityStyle = true, -- cache le style ZoneAbilityFrame et ExtraActionButton1
     -- Focus frame
     hideFocusToT        = true,   -- cache la target-of-target du focus
-    -- Barres de statut (XP / prestige PVP / rÃ©putation)
+    -- Barres de statut (XP / prestige PVP / réputation)
     hideStatusTextures  = true,   -- cache les textures BarFrameTexture
-    hideStatusInPvP     = true,   -- cache les barres en arÃ¨ne / BG
+    hideStatusInPvP     = true,   -- cache les barres en arène / BG
     damageMeterWidth    = 235,     -- largeur du DamageMeter
-    -- VÃ©hicules
-    hideCooldownsInVehicle = true, -- masque les cooldown viewers en vÃ©hicule
+    -- Véhicules
+    hideCooldownsInVehicle = true, -- masque les cooldown viewers en véhicule
     -- Compteur FPS du jeu, sous la minimap
     fpsEnabled   = true,
-    fpsOffsetX   = 0,      -- dÃ©calage horizontal / minimap
-    fpsOffsetY   = -10,     -- dÃ©calage vertical sous la minimap
+    fpsOffsetX   = 0,      -- décalage horizontal / minimap
+    fpsOffsetY   = -10,     -- décalage vertical sous la minimap
     fpsFontSize  = 14,
-    -- Bouton social (QuickJoinToastButton) dÃ©plaÃ§able
-    socialMovable = false, -- activer le dÃ©placement Ã  la souris
-    socialX       = nil,    -- position BOTTOMLEFT / UIParent (capturÃ©e Ã  la 1re session)
+    -- Bouton social (QuickJoinToastButton) déplaçable
+    socialMovable = false, -- activer le déplacement à la souris
+    socialX       = nil,    -- position BOTTOMLEFT / UIParent (capturée à la 1re session)
     socialY       = nil,
 }
 
-local DB -- rempli Ã  ADDON_LOADED, mergÃ© sur les defaults
+local DB -- rempli à ADDON_LOADED, mergé sur les defaults
 
 --==========================================================
 -- Barres d'action principales
@@ -48,7 +48,7 @@ local BAR_CONTAINERS = {
     "MainActionBarButtonContainer11", "MainActionBarButtonContainer12",
 }
 
--- Active/dÃ©sactive l'interaction souris (tooltips compris) sur les boutons
+-- Active/désactive l'interaction souris (tooltips compris) sur les boutons
 -- des barres, pour ne pas avoir de tooltip sur des barres invisibles.
 local function SetBarsMouseEnabled(enabled)
     for _, name in ipairs(BAR_CONTAINERS) do
@@ -95,8 +95,8 @@ local function UpdateMainMenuBar()
     end
 end
 
--- Filet de sÃ©curitÃ© : si un tooltip s'ouvre sur un bouton appartenant Ã  un
--- container masquÃ©, on le referme immÃ©diatement.
+-- Filet de sécurité : si un tooltip s'ouvre sur un bouton appartenant à un
+-- container masqué, on le referme immédiatement.
 local tooltipHooked = false
 local function HookGameTooltipForHiddenBars()
     if tooltipHooked then return end
@@ -118,7 +118,7 @@ local function HookGameTooltipForHiddenBars()
 end
 
 --==========================================================
--- FonctionnalitÃ©s (appliquÃ©es / retirÃ©es selon les options)
+-- Fonctionnalités (appliquées / retirées selon les options)
 --==========================================================
 
 local function ApplyZoneAbilityStyle()
@@ -170,7 +170,7 @@ local function ApplyStatusBars()
         SecondaryStatusTrackingBarContainer.BarFrameTexture:SetAlpha(texAlpha)
     end
 
-    -- Barres complÃ¨tes masquÃ©es en arÃ¨ne / BG
+    -- Barres complètes masquées en arène / BG
     local _, instanceType = IsInInstance()
     local inPvP = (instanceType == "pvp") or (instanceType == "arena")
     if StatusTrackingBarManager then
@@ -217,13 +217,13 @@ local function ApplyFPS()
     if not (DB and FramerateFrame) then return end
 
     if not DB.fpsEnabled then
-        -- rend le compteur Ã  son emplacement/Ã©tat par dÃ©faut
+        -- rend le compteur à son emplacement/état par défaut
         FramerateFrame:SetAlpha(1)
         FramerateFrame:Hide()
         return
     end
 
-    -- Anti-rÃ©cursion : le client peut repositionner la frame
+    -- Anti-récursion : le client peut repositionner la frame
     fpsApplying = true
     FramerateFrame:ClearAllPoints()
     FramerateFrame:SetPoint("TOPRIGHT", Minimap, "BOTTOMRIGHT", DB.fpsOffsetX, DB.fpsOffsetY)
@@ -249,7 +249,7 @@ local function ApplyFPS()
 end
 
 --==========================================================
--- Bouton social (QuickJoinToastButton) dÃ©plaÃ§able, Ã  la Forever
+-- Bouton social (QuickJoinToastButton) déplaçable, à la Forever
 --==========================================================
 
 local socialHooked = false
@@ -265,13 +265,13 @@ local function ApplySocialButton()
         socialDefaultX = btn:GetLeft() or 0
         socialDefaultY = btn:GetBottom() or 0
     end
-    -- initialise les coordonnÃ©es sauvegardÃ©es Ã  la position d'origine
+    -- initialise les coordonnées sauvegardées à la position d'origine
     if DB.socialX == nil or DB.socialY == nil then
         DB.socialX, DB.socialY = socialDefaultX, socialDefaultY
     end
 
     if not DB.socialMovable then
-        -- drag dÃ©sactivÃ© : on repose le bouton Ã  sa position d'origine
+        -- drag désactivé : on repose le bouton à sa position d'origine
         socialApplying = true
         btn:SetMovable(false)
         btn:RegisterForDrag()
@@ -286,7 +286,7 @@ local function ApplySocialButton()
         return
     end
 
-    -- mode dÃ©plaÃ§able : drag & drop Ã  la souris
+    -- mode déplaçable : drag & drop à la souris
     btn:SetMovable(true)
     btn:EnableMouse(true)
     btn:RegisterForDrag("LeftButton")
@@ -297,7 +297,7 @@ local function ApplySocialButton()
         DB.socialY = self:GetBottom() or socialDefaultY
     end)
 
-    -- applique la position sauvegardÃ©e
+    -- applique la position sauvegardée
     socialApplying = true
     if DB.socialX and DB.socialY then
         btn:ClearAllPoints()
@@ -325,7 +325,7 @@ local function ResetSocialButton()
 end
 
 --==========================================================
--- Hooks grimoire / talents / spÃ©cialisation / mÃ©tiers
+-- Hooks grimoire / talents / spécialisation / métiers
 --==========================================================
 
 local function HookFrame(f, onShow, onHide)
@@ -346,7 +346,7 @@ local function HookProfessions()
 end
 
 --==========================================================
--- Gestionnaire d'Ã©vÃ©nements
+-- Gestionnaire d'événements
 --==========================================================
 
 local frame = CreateFrame("FRAME", "PersoUIFrame")
@@ -439,7 +439,7 @@ local function eventHandler(self, event, ...)
     end
 
     if event == "PLAYER_REGEN_ENABLED" then
-        -- resync des barres de statut (type d'instance potentiellement changÃ©)
+        -- resync des barres de statut (type d'instance potentiellement changé)
         ApplyStatusBars()
         return
     end
@@ -448,7 +448,7 @@ end
 frame:HookScript("OnEvent", eventHandler)
 
 --==========================================================
--- Panneau d'options (Ã  la sauce Forever)
+-- Panneau d'options (à la sauce Forever)
 --==========================================================
 
 local function MakeCheckbox(parent, label, tooltip, key, onToggle)
@@ -478,10 +478,10 @@ local function MakeSlider(parent, label, key, minV, maxV, step, onChange, format
     if DB then s:SetValue(DB[key] or 0) end
     s:SetScript("OnShow", function(self) self:SetValue(DB[key] or 0) end)
     if s.Text then s.Text:SetText(label) end
-    -- masque les libellÃ©s "Faible/ÃlevÃ©e" du template pour Ã©viter le fouillis
+    -- masque les libellés "Faible/Élevée" du template pour éviter le fouillis
     if s.Low then s.Low:Hide() end
     if s.High then s.High:Hide() end
-    -- valeur courante, Ã  droite du slider (aucun chevauchement vertical)
+    -- valeur courante, à droite du slider (aucun chevauchement vertical)
     s.Value = s:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     s.Value:SetPoint("LEFT", s, "RIGHT", 12, 0)
     s.Value:SetText(formatFunc and formatFunc(DB and DB[key] or minV) or "")
@@ -505,11 +505,11 @@ end
 local function BuildOptionsPanel()
     local panel = CreateFrame("Frame", "PersoUIOptionsPanel", UIParent)
     panel.name = ADDON_NAME
-    panel:Hide() -- masquÃ© hors des options, sinon il apparaÃ®t par-dessus l'UI au chargement
-    -- Ne PAS faire panel:SetAllPoints() ici : le panneau est reparentÃ© et
-    -- dimensionnÃ© par le canvas des options retail aprÃ¨s enregistrement.
+    panel:Hide() -- masqué hors des options, sinon il apparaît par-dessus l'UI au chargement
+    -- Ne PAS faire panel:SetAllPoints() ici : le panneau est reparenté et
+    -- dimensionné par le canvas des options retail après enregistrement.
 
-    -- Conteneur dÃ©filant pour que les options ne dÃ©bordent jamais du cadre
+    -- Conteneur défilant pour que les options ne débordent jamais du cadre
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -6)
     scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -24, 6)
@@ -517,13 +517,13 @@ local function BuildOptionsPanel()
     content:SetWidth(600)
     content:SetHeight(10)
     scroll:SetScrollChild(content)
-    -- Ã©coute le redimensionnement du panneau par le canvas pour recaler la largeur
+    -- écoute le redimensionnement du panneau par le canvas pour recaler la largeur
     hooksecurefunc(panel, "SetSize", function(self, w)
         if w and w > 24 then
             content:SetWidth(w - 24)
         end
     end)
-    -- recalage Ã  l'affichage (le canvas dimensionne parfois via SetAllPoints)
+    -- recalage à l'affichage (le canvas dimensionne parfois via SetAllPoints)
     scroll:SetScript("OnShow", function(self)
         local w = panel:GetWidth()
         if w and w > 24 then content:SetWidth(w - 24) end
@@ -542,7 +542,7 @@ local function BuildOptionsPanel()
     nextRow(t1, 28)
 
     nextRow(MakeCheckbox(content, "Masquer les barres d'action principales",
-        "Cache les barres, sauf grimoire, talents, mÃ©tiers, edit mode, keybinds et vol de monture.",
+        "Cache les barres, sauf grimoire, talents, métiers, edit mode, keybinds et vol de monture.",
         "hideActionBar", UpdateMainMenuBar), 56)
 
     -- Section : Interface
@@ -550,8 +550,8 @@ local function BuildOptionsPanel()
     t2:SetText("Interface")
     nextRow(t2, 28)
 
-    nextRow(MakeCheckbox(content, "Masquer le style de la capacitÃ© de zone",
-        "Cache l'encadrÃ© de ZoneAbilityFrame et ExtraActionButton1.",
+    nextRow(MakeCheckbox(content, "Masquer le style de la capacité de zone",
+        "Cache l'encadré de ZoneAbilityFrame et ExtraActionButton1.",
         "hideZoneAbilityStyle", ApplyZoneAbilityStyle), 42)
 
     nextRow(MakeCheckbox(content, "Masquer la cible de la cible du focus",
@@ -559,15 +559,15 @@ local function BuildOptionsPanel()
         "hideFocusToT", ApplyFocusToT), 42)
 
     nextRow(MakeCheckbox(content, "Masquer les textures des barres de statut",
-        "Cache les textures d'XP, prestige PVP et rÃ©putation.",
+        "Cache les textures d'XP, prestige PVP et réputation.",
         "hideStatusTextures", ApplyStatusBars), 42)
 
-    nextRow(MakeCheckbox(content, "Masquer les barres de statut en arÃ¨ne / BG",
-        "Cache complÃ¨tement les barres de statut en instance PVP.",
+    nextRow(MakeCheckbox(content, "Masquer les barres de statut en arène / BG",
+        "Cache complètement les barres de statut en instance PVP.",
         "hideStatusInPvP", ApplyStatusBars), 42)
 
-    nextRow(MakeCheckbox(content, "Masquer les cooldown viewers en vÃ©hicule",
-        "Cache Utility/BuffIcon/EssentialCooldownViewer en vÃ©hicule.",
+    nextRow(MakeCheckbox(content, "Masquer les cooldown viewers en véhicule",
+        "Cache Utility/BuffIcon/EssentialCooldownViewer en véhicule.",
         "hideCooldownsInVehicle"), 42)
 
     local dmSlider = MakeSlider(content, "Largeur du DamageMeter", "damageMeterWidth",
@@ -580,7 +580,7 @@ local function BuildOptionsPanel()
     nextRow(t3, 28)
 
     nextRow(MakeCheckbox(content, "Afficher le compteur FPS sous la minimap",
-        "Utilise le compteur FPS du jeu (FramerateFrame), repositionnÃ© sous la minimap. Affiche-le aussi avec Ctrl+R.",
+        "Utilise le compteur FPS du jeu (FramerateFrame), repositionné sous la minimap. Affiche-le aussi avec Ctrl+R.",
         "fpsEnabled", ApplyFPS), 56)
 
     nextRow(MakeSlider(content, "Position horizontale", "fpsOffsetX",
@@ -597,8 +597,8 @@ local function BuildOptionsPanel()
     t4:SetText("Bouton social (amis / groupes)")
     nextRow(t4, 28)
 
-    nextRow(MakeCheckbox(content, "Bouton social dÃ©plaÃ§able",
-        "Autorise le dÃ©placement du bouton social (QuickJoinToastButton) Ã  la souris : coche, puis fais-le glisser.",
+    nextRow(MakeCheckbox(content, "Bouton social déplaçable",
+        "Autorise le déplacement du bouton social (QuickJoinToastButton) à la souris : coche, puis fais-le glisser.",
         "socialMovable", ApplySocialButton), 56)
 
     nextRow(MakeSlider(content, "Position horizontale", "socialX",
@@ -609,10 +609,10 @@ local function BuildOptionsPanel()
 
     local resetBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     resetBtn:SetSize(200, 22)
-    resetBtn:SetText("RÃ©initialiser la position")
+    resetBtn:SetText("Réinitialiser la position")
     resetBtn:SetScript("OnClick", function()
         ResetSocialButton()
-        DEFAULT_CHAT_FRAME:AddMessage("PersoUI : bouton social rÃ©initialisÃ©.")
+        DEFAULT_CHAT_FRAME:AddMessage("PersoUI : bouton social réinitialisé.")
     end)
     nextRow(resetBtn, 40)
 
@@ -641,7 +641,7 @@ SlashCmdList["PERSOUI"] = function(msg)
         if DB then DB.fpsEnabled = not DB.fpsEnabled end
         ApplyFPS()
         DEFAULT_CHAT_FRAME:AddMessage("PersoUI : compteur FPS " ..
-            (DB and DB.fpsEnabled and "activÃ©." or "dÃ©sactivÃ©."))
+            (DB and DB.fpsEnabled and "activé." or "désactivé."))
     elseif msg == "bars" then
         if DB then DB.hideActionBar = not DB.hideActionBar end
         UpdateMainMenuBar()
@@ -650,7 +650,7 @@ SlashCmdList["PERSOUI"] = function(msg)
     end
 end
 
--- CrÃ©ation du panneau dÃ¨s le chargement de l'addon (Settings dispo Ã  ce stade)
+-- Création du panneau dès le chargement de l'addon (Settings dispo à ce stade)
 local bootFrame = CreateFrame("FRAME")
 bootFrame:RegisterEvent("ADDON_LOADED")
 bootFrame:SetScript("OnEvent", function(self, event, arg1)
