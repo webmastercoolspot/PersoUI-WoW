@@ -1,4 +1,4 @@
-## Interface: 120000, 120001, 120100
+## Interface: 120100
 ## Title: PersoUI
 ## SavedVariables: PersoUIDB
 ## Version: v11.0.0
@@ -6,6 +6,5 @@
 ## Notes: Modifie l'interface de base de blizzard a ma convenance
 ## OptionalDeps:
 ## Dependencies:
-## SavedVariables:
 ## X-Website:
 PersoUI.lua
