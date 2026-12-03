@@ -1,8 +1,8 @@
 -- Copyright (c) 2025, Coolspot
 -- PersoUI Retail — réorganisé à la sauce PersoUIForever
--- Build : retail-11
+-- Build : retail-12
 
-local Version = "retail-11"
+local Version = "retail-12"
 local ADDON_NAME = "PersoUI"
 
 --==========================================================
@@ -123,7 +123,6 @@ end
 
 local function ApplyZoneAbilityStyle()
     if not DB then return end
-    local alpha = DB.hideZoneAbilityStyle and 0 or 1
     if ZoneAbilityFrame and ZoneAbilityFrame.Style then
         if DB.hideZoneAbilityStyle then
             ZoneAbilityFrame.Style:Hide()
@@ -254,6 +253,7 @@ end
 
 local socialHooked = false
 local socialApplying = false
+local socialDragging = false -- vrai pendant un drag, pour ignorer le hook SetPoint
 local socialDefaultX, socialDefaultY -- position d'origine du client
 
 local function ApplySocialButton()
@@ -290,9 +290,13 @@ local function ApplySocialButton()
     btn:SetMovable(true)
     btn:EnableMouse(true)
     btn:RegisterForDrag("LeftButton")
-    btn:SetScript("OnDragStart", function(self) self:StartMoving() end)
+    btn:SetScript("OnDragStart", function(self)
+        socialDragging = true
+        self:StartMoving()
+    end)
     btn:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
+        socialDragging = false
         DB.socialX = self:GetLeft() or socialDefaultX
         DB.socialY = self:GetBottom() or socialDefaultY
     end)
@@ -309,7 +313,8 @@ local function ApplySocialButton()
     if not socialHooked then
         socialHooked = true
         hooksecurefunc(btn, "SetPoint", function(_, point)
-            if socialApplying or not DB.socialMovable then return end
+            -- pendant un drag ou une application : ne rien faire
+            if socialApplying or socialDragging or not DB.socialMovable then return end
             if point ~= "BOTTOMLEFT" and DB.socialX then
                 ApplySocialButton()
             end
@@ -330,6 +335,10 @@ end
 
 local function HookFrame(f, onShow, onHide)
     if not f then return end
+    -- Idempotent : HookScript empile les hooks à chaque appel,
+    -- on marque la frame pour ne pas la hooker deux fois (fuite mémoire).
+    if f.persouiHooked then return end
+    f.persouiHooked = true
     f:HookScript("OnShow", onShow)
     f:HookScript("OnHide", onHide)
 end
@@ -493,13 +502,6 @@ local function MakeSlider(parent, label, key, minV, maxV, step, onChange, format
     end)
     s:SetWidth(220)
     return s
-end
-
-local function MakeSectionTitle(parent, text)
-    local t = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    t:SetText(text)
-    t:SetPoint("TOPLEFT", parent, "TOPLEFT", 10, -8)
-    return t
 end
 
 local function BuildOptionsPanel()
