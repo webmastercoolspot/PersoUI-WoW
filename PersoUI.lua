@@ -1,8 +1,8 @@
 -- Copyright (c) 2025, Coolspot
 -- PersoUI Retail — réorganisé à la sauce PersoUIForever
--- Build : retail-15
+-- Build : retail-16
 
-local Version = "retail-15"
+local Version = "retail-16"
 local ADDON_NAME = "PersoUI"
 
 --==========================================================
@@ -622,6 +622,15 @@ local function BuildOptionsPanel()
         DEFAULT_CHAT_FRAME:AddMessage("PersoUI : bouton social réinitialisé.")
     end)
     nextRow(resetBtn, 40)
+
+    -- Section : Nameplates (retail-16)
+    local t5 = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    t5:SetText("Nameplates - CC des joueurs ennemis")
+    nextRow(t5, 28)
+
+    nextRow(MakeCheckbox(content, "Afficher les CC en monde ouvert",
+        "Contourne un bug du client : les icones de controle de foule (sap, stun...) ne s'affichent pas sur les nameplates des joueurs ennemis hors BG/arene (monde ouvert, duels). Le fix force leur affichage ; en BG le client les affiche deja. Effet immediat sur la prochaine nameplate affichee.",
+        "ccWorldPvP"), 56)
 
     -- Hauteur totale du contenu pour la ScrollFrame
     content:SetHeight(-y + 10)
