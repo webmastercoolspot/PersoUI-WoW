@@ -1,8 +1,8 @@
 -- Copyright (c) 2025, Coolspot
 -- PersoUI Retail — réorganisé à la sauce PersoUIForever
--- Build : retail-12
+-- Build : retail-13
 
-local Version = "retail-12"
+local Version = "retail-13"
 local ADDON_NAME = "PersoUI"
 
 --==========================================================
@@ -237,10 +237,11 @@ local function ApplyFPS()
 
     if not fpsHooked then
         fpsHooked = true
-        hooksecurefunc(FramerateFrame, "SetPoint", function(_, anchorPoint)
+        hooksecurefunc(FramerateFrame, "SetPoint", function(_, anchorPoint, relativeTo)
             if fpsApplying then return end
-            -- si le client repose le compteur ailleurs, on le remet sous la minimap
-            if anchorPoint ~= "TOPRIGHT" then
+            -- si le client repose le compteur ailleurs (autre point OU autre
+            -- frame relative), on le remet sous la minimap
+            if anchorPoint ~= "TOPRIGHT" or relativeTo ~= Minimap then
                 ApplyFPS()
             end
         end)
