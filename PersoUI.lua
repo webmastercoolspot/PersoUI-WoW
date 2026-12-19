@@ -1,8 +1,8 @@
 -- Copyright (c) 2025, Coolspot
 -- PersoUI Retail — réorganisé à la sauce PersoUIForever
--- Build : retail-14
+-- Build : retail-15
 
-local Version = "retail-14"
+local Version = "retail-15"
 local ADDON_NAME = "PersoUI"
 
 --==========================================================
@@ -31,6 +31,8 @@ local DEFAULTS = {
     socialMovable = false, -- activer le déplacement à la souris
     socialX       = nil,    -- position BOTTOMLEFT / UIParent (capturée à la 1re session)
     socialY       = nil,
+    -- Nameplates : CC des joueurs ennemis en monde ouvert (retail-15)
+    ccWorldPvP     = true,
 }
 
 local DB -- rempli à ADDON_LOADED, mergé sur les defaults
@@ -630,6 +632,71 @@ local function BuildOptionsPanel()
 end
 
 --==========================================================
+-- Nameplates : fix des CC des joueurs ennemis en monde ouvert
+--==========================================================
+-- Bug client Midnight (documenté depuis le début de
+-- l'extension sur les forums Blizzard ; même bug que Forever,
+-- issue forever-bugs #383) : les CC (sap, stun...) ne
+-- s'affichent pas sur les nameplates des joueurs ennemis en
+-- monde ouvert ni en duel ; ils s'affichent en BG/arène.
+-- Workaround validé sur Forever : forcer Show() de la
+-- CrowdControlListFrame de la nameplate, UNIQUEMENT pour les
+-- joueurs ennemis, UNIQUEMENT hors instance (le client gère
+-- déjà l'affichage en instancié, le forcer y doublerait les
+-- icônes superposées). Tout en pcall : valeurs/clés
+-- potentiellement secrètes (taint), frames parfois absentes.
+
+local ccPlates = setmetatable({}, { __mode = "k" })
+
+local function PUI_ForceWorldCC(unitFrame)
+    if not (DB and DB.ccWorldPvP) then return end
+    local oki, inInst = pcall(IsInInstance)
+    if oki and inInst then return end
+    local auras = unitFrame.AurasFrame
+    local cc = auras and auras.CrowdControlListFrame
+    if not cc then return end
+    local u = unitFrame.unit or unitFrame.namePlateUnitToken
+    if not u then return end
+    local okp, isPlayer = pcall(UnitIsPlayer, u)
+    local oke, isEnemy = pcall(UnitIsEnemy, "player", u)
+    if okp and isPlayer and oke and isEnemy then
+        local oks, shown = pcall(cc.IsShown, cc)
+        if not (oks and shown) then
+            pcall(cc.Show, cc)
+        end
+    end
+end
+
+local function PUI_OnPlate(plate)
+    if not plate or (plate.IsForbidden and plate:IsForbidden()) then
+        return
+    end
+    local unitFrame = plate.UnitFrame or plate.unitFrame
+    if not unitFrame then return end
+    if not ccPlates[unitFrame] then
+        ccPlates[unitFrame] = true
+        if unitFrame.UpdateAnchors then
+            pcall(function()
+                hooksecurefunc(unitFrame, "UpdateAnchors",
+                    function(uf)
+                        pcall(PUI_ForceWorldCC, uf)
+                    end)
+            end)
+        end
+    end
+    pcall(PUI_ForceWorldCC, unitFrame)
+end
+
+local ccFrame = CreateFrame("FRAME")
+ccFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+ccFrame:SetScript("OnEvent", function(_, _, unit)
+    local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, unit)
+    if ok then
+        pcall(PUI_OnPlate, plate)
+    end
+end)
+
+--==========================================================
 -- Slash command
 --==========================================================
 
@@ -647,11 +714,15 @@ SlashCmdList["PERSOUI"] = function(msg)
         ApplyFPS()
         DEFAULT_CHAT_FRAME:AddMessage("PersoUI : compteur FPS " ..
             (DB and DB.fpsEnabled and "activé." or "désactivé."))
+    elseif msg == "cc" then
+        if DB then DB.ccWorldPvP = not DB.ccWorldPvP end
+        DEFAULT_CHAT_FRAME:AddMessage("PersoUI : CC en monde ouvert " ..
+            (DB and DB.ccWorldPvP and "activé." or "désactivé."))
     elseif msg == "bars" then
         if DB then DB.hideActionBar = not DB.hideActionBar end
         UpdateMainMenuBar()
     else
-        DEFAULT_CHAT_FRAME:AddMessage("PersoUI : /pui (options), /pui fps, /pui bars")
+        DEFAULT_CHAT_FRAME:AddMessage("PersoUI : /pui (options), /pui fps, /pui bars, /pui cc")
     end
 end
 
