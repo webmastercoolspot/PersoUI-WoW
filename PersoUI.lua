@@ -1,8 +1,8 @@
 -- Copyright (c) 2025, Coolspot
 -- PersoUI Retail — réorganisé à la sauce PersoUIForever
--- Build : retail-13
+-- Build : retail-14
 
-local Version = "retail-13"
+local Version = "retail-14"
 local ADDON_NAME = "PersoUI"
 
 --==========================================================
@@ -313,10 +313,12 @@ local function ApplySocialButton()
     -- hook anti-repositionnement (le client replace le bouton)
     if not socialHooked then
         socialHooked = true
-        hooksecurefunc(btn, "SetPoint", function(_, point)
+        hooksecurefunc(btn, "SetPoint", function(_, point, relativeTo)
             -- pendant un drag ou une application : ne rien faire
             if socialApplying or socialDragging or not DB.socialMovable then return end
-            if point ~= "BOTTOMLEFT" and DB.socialX then
+            -- le client peut reposer le bouton avec le MÊME point d'ancrage
+            -- mais relatif à une autre frame : on vérifie les deux
+            if (point ~= "BOTTOMLEFT" or relativeTo ~= UIParent) and DB.socialX then
                 ApplySocialButton()
             end
         end)
